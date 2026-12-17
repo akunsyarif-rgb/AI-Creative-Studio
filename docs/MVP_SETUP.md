@@ -83,6 +83,12 @@ it cannot fill). Give a model its own price by writing it after `=` in the model
 `alibaba/qwen-image-2.1-turbo/text-to-image=0.0144`; models without one use the provider's default cost (or ask for
 "price unknown" consent when that is empty).
 
+**Keeping Appwrite awake.** Appwrite's free plan pauses a project after about a week without activity (login then fails
+with "Project is paused due to inactivity"; restore it in the Appwrite console). A daily Vercel Cron (`vercel.json`,
+03:17 UTC) calls `/api/cron/keepalive`, which does one cheap read so the project counts as active. It needs the
+`CRON_SECRET` environment variable (Production): Vercel sends it as a bearer token and the route refuses everything else.
+If the secret is missing the route answers 503 and does nothing.
+
 **Running several at once.** You can start a new image or video while others are still running. Limits (enforced on the
 server): at most 3 jobs at once and at most 2 of them videos, so 3 images, or 1 video + 2 images, or 2 videos + 1 image. A
 job counts while it is running and younger than 10 minutes (images) or 45 minutes (videos), so a job that never finished
